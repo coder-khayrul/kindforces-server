@@ -1,7 +1,7 @@
 require('dotenv').config()
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express()
 const port = process.env.port || 3000
@@ -25,7 +25,34 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
-    const volunteerCollection = client.db("volunteerdb").collections("vm-need-post");
+    const volunteerCollection = client.db("volunteerdb").collection("vm-need-post");
+
+
+       app.get("/volunteer-need-posts/:id", async(req,res) => {
+            const id = req.params.id;
+            const query = {_id: new ObjectId(id)};
+            const result = await volunteerCollection.findOne(query);
+            res.send(result)
+        })
+
+
+    app.get("/volunteer-need-posts", async (req, res) => {
+      const now = new Date();
+      const result = await volunteerCollection
+        .find({ deadline: { $gte: now } }) 
+        .sort({ deadline: 1 })           
+        .limit(6)                          
+        .toArray();
+      res.send(result);
+    })
+
+    app.post("/volunteer-need-posts", async (req, res) => {
+      const newVmPost = req.body
+      newVmPost.deadline = new Date(newVmPost.deadline)
+      const result = await volunteerCollection.insertOne(newVmPost)
+      res.send(result)
+    })
+
 
 
     await client.db("admin").command({ ping: 1 });
@@ -36,10 +63,10 @@ async function run() {
 }
 run().catch(console.dir);
 
-app.get("/",(req,res)=> {
-    res.send("Hello I'm Khayrul Islam Bangladesh")
+app.get("/", (req, res) => {
+  res.send("Hello I'm Khayrul Islam Bangladesh")
 })
 
 app.listen(port, () => {
-    console.log("This SErver is running on", port);
+  console.log("This SErver is running on", port);
 })
