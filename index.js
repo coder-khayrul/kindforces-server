@@ -28,20 +28,24 @@ async function run() {
     const volunteerCollection = client.db("volunteerdb").collection("vm-need-post");
 
 
-       app.get("/volunteer-need-posts/:id", async(req,res) => {
-            const id = req.params.id;
-            const query = {_id: new ObjectId(id)};
-            const result = await volunteerCollection.findOne(query);
-            res.send(result)
-        })
+    app.get("/volunteer-need-posts/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await volunteerCollection.findOne(query);
+      res.send(result)
+    })
 
-
+    app.get("/all-volunteer-need-posts", async (req, res) => {
+      const cursor = volunteerCollection.find()
+      const result = await cursor.toArray();
+      res.send(result)
+    })
     app.get("/volunteer-need-posts", async (req, res) => {
       const now = new Date();
       const result = await volunteerCollection
-        .find({ deadline: { $gte: now } }) 
-        .sort({ deadline: 1 })           
-        .limit(6)                          
+        .find({ deadline: { $gte: now } })
+        .sort({ deadline: 1 })
+        .limit(6)
         .toArray();
       res.send(result);
     })
