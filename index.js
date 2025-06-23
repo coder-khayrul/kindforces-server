@@ -36,7 +36,13 @@ async function run() {
     })
 
     app.get("/all-volunteer-need-posts", async (req, res) => {
-      const cursor = volunteerCollection.find()
+
+      const search = req.query.search || "";
+      const query = {
+        title: { $regex: search, $options: "i" }
+      };
+
+      const cursor = volunteerCollection.find(query)
       const result = await cursor.toArray();
       res.send(result)
     })
