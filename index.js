@@ -26,7 +26,14 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
     const volunteerCollection = client.db("volunteerdb").collection("vm-need-post");
+    const volunteerApplication = client.db("volunteerdb").collection("volunteers-application");
 
+    app.get("/volunteer-apply/:id", async(req,res) => {
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const result = await volunteerCollection.findOne(query);
+      res.send(result)
+    })
 
     app.get("/volunteer-need-posts/:id", async (req, res) => {
       const id = req.params.id;
@@ -46,6 +53,7 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result)
     })
+    
     app.get("/volunteer-need-posts", async (req, res) => {
       const now = new Date();
       const result = await volunteerCollection
@@ -62,7 +70,16 @@ async function run() {
       const result = await volunteerCollection.insertOne(newVmPost)
       res.send(result)
     })
-
+    app.post("/volunteer-applications",async(req, res) => {
+      const newApplication = req.body
+      const result = await volunteerApplication.insertOne(newApplication);
+      res.send(result)
+    })
+    app.get("/volunteer-applications", async (req,res) => {
+       const cursor = volunteerApplication.find()
+      const result = await cursor.toArray();
+      res.send(result)
+    })
 
 
     await client.db("admin").command({ ping: 1 });
