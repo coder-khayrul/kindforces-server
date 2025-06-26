@@ -28,9 +28,9 @@ async function run() {
     const volunteerCollection = client.db("volunteerdb").collection("vm-need-post");
     const volunteerApplication = client.db("volunteerdb").collection("volunteers-application");
 
-    app.get("/volunteer-apply/:id", async(req,res) => {
+    app.get("/volunteer-apply/:id", async (req, res) => {
       const id = req.params.id;
-      const query = {_id: new ObjectId(id)};
+      const query = { _id: new ObjectId(id) };
       const result = await volunteerCollection.findOne(query);
       res.send(result)
     })
@@ -53,7 +53,7 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result)
     })
-    
+
     app.get("/volunteer-need-posts", async (req, res) => {
       const now = new Date();
       const result = await volunteerCollection
@@ -67,20 +67,34 @@ async function run() {
     app.post("/volunteer-need-posts", async (req, res) => {
       const newVmPost = req.body
       newVmPost.deadline = new Date(newVmPost.deadline)
+      newVmPost.vmNumber = parseInt(newVmPost.vmNumber)
       const result = await volunteerCollection.insertOne(newVmPost)
       res.send(result)
     })
-    app.post("/volunteer-applications",async(req, res) => {
+
+    app.post("/volunteer-applications", async (req, res) => {
       const newApplication = req.body
-      const result = await volunteerApplication.insertOne(newApplication);
-      res.send(result)
+      const postID = newApplication.postID;
+      newApplication.vmNumber = parseInt(newApplication.vmNumber)
+      const insertResult  = await volunteerApplication.insertOne(newApplication);
+      const updateResult = await volunteerCollection.updateOne(
+        { _id: new ObjectId(postID) }, 
+        { $inc: { vmNumber: -1 } }
+      );
+      res.send(insertResult,updateResult)
     })
-    app.get("/volunteer-applications", async (req,res) => {
-       const cursor = volunteerApplication.find()
+
+    app.get("/volunteer-applications", async (req, res) => {
+      const cursor = volunteerApplication.find()
       const result = await cursor.toArray();
       res.send(result)
     })
-
+    app.get("/volunteer-need-posts/my-posts/:email", async (req,res) => {
+      const email = req.params.email
+      const query = {orgEmail: email}
+      const result = await volunteerCollection.find(query).toArray()
+      res.send(result)
+    })
 
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
