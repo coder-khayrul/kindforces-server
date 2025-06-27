@@ -76,6 +76,7 @@ async function run() {
       const newApplication = req.body
       const postID = newApplication.postID;
       newApplication.vmNumber = parseInt(newApplication.vmNumber)
+      newApplication.submitDate = new Date();
       const insertResult  = await volunteerApplication.insertOne(newApplication);
       const updateResult = await volunteerCollection.updateOne(
         { _id: new ObjectId(postID) }, 
@@ -87,6 +88,12 @@ async function run() {
     app.get("/volunteer-applications", async (req, res) => {
       const cursor = volunteerApplication.find()
       const result = await cursor.toArray();
+      res.send(result)
+    })
+    app.get("/volunteer-applications/my-applications/:email", async(req,res) => {
+      const email = req.params.email
+      const query = {volunteerEmail: email}
+      const result = await volunteerApplication.find(query).toArray()
       res.send(result)
     })
     app.get("/volunteer-need-posts/my-posts/:email", async (req,res) => {
