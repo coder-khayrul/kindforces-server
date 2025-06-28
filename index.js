@@ -77,12 +77,12 @@ async function run() {
       const postID = newApplication.postID;
       newApplication.vmNumber = parseInt(newApplication.vmNumber)
       newApplication.submitDate = new Date();
-      const insertResult  = await volunteerApplication.insertOne(newApplication);
+      const insertResult = await volunteerApplication.insertOne(newApplication);
       const updateResult = await volunteerCollection.updateOne(
-        { _id: new ObjectId(postID) }, 
+        { _id: new ObjectId(postID) },
         { $inc: { vmNumber: -1 } }
       );
-      res.send(insertResult,updateResult)
+      res.send(insertResult, updateResult)
     })
 
     app.get("/volunteer-applications", async (req, res) => {
@@ -90,19 +90,38 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result)
     })
-    app.get("/volunteer-applications/my-applications/:email", async(req,res) => {
+    app.get("/volunteer-applications/my-applications/:email", async (req, res) => {
       const email = req.params.email
-      const query = {volunteerEmail: email}
+      const query = { volunteerEmail: email }
       const result = await volunteerApplication.find(query).toArray()
       res.send(result)
     })
-    app.get("/volunteer-need-posts/my-posts/:email", async (req,res) => {
+    app.get("/volunteer-need-posts/my-posts/:email", async (req, res) => {
       const email = req.params.email
-      const query = {orgEmail: email}
+      const query = { orgEmail: email }
       const result = await volunteerCollection.find(query).toArray()
       res.send(result)
     })
+    app.put("/volunteer-need-posts/:id", async (req, res) => {
+      const id = req.params.id
+      const filter = { _id: new ObjectId(id) }
+      const options = { upsert: true }
+      const updatePost= req.body;
+      const updatedDoc = {
+        $set: updatePost
+      }
+      const result = await volunteerCollection.updateOne(filter, updatedDoc, options)
+      res.send(result)
 
+
+    })
+    app.delete("/volunteer-need-posts/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) }
+      const result = await volunteerCollection.deleteOne(query)
+      res.send(result)
+    })
+    
     // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
